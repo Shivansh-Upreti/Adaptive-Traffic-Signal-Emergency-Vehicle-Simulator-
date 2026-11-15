@@ -7,7 +7,7 @@
 <sub>Trailer characters are a fan tribute to <i>Omniscient Reader's Viewpoint</i> by sing N song (webtoon by Redice Studio); this project is not affiliated with or endorsed by its creators.</sub>
 
 <p>
-<img width="850" height="860" alt="ATS-Img" src="https://github.com/user-attachments/assets/524da5d5-1606-4b7d-a36a-4abb799d0cc3" />
+<img width="850" height="860" alt="ATS-Img" src="https://github.com/user-attachments/assets/2bda0dd1-4307-41b6-8cfa-2e8bd21f8287" />
 </p>
 
 <div align="center"><a href="https://skillicons.dev"><img src="https://skillicons.dev/icons?i=cpp,cmake,vscode,git,github,windows" alt="Tech Stack" /></a>&nbsp;&nbsp;<img src="https://img.shields.io/badge/SFML-8CC445?style=for-the-badge&logo=sfml&logoColor=white" alt="SFML" />
@@ -77,7 +77,7 @@ The project was built in three phases. Each phase **builds on the previous one**
 
 ### Phase 1 — Data Structures and OOP Foundation
 
-The original Phase 1 files are kept in `Phase1/` with the prefix `Phase1_<filename>` (for example `Phase1_main.cpp`), so they are clearly separate from later versions.
+The original Phase 1 files are kept in `Phase1/` (for example `main.cpp`), so they are clearly separate from later versions.
 
 | Component | Role |
 |---|---|
@@ -85,10 +85,10 @@ The original Phase 1 files are kept in `Phase1/` with the prefix `Phase1_<filena
 | `ArrayPriorityQueue` | Picks the most urgent emergency request (priority first, then arrival time). |
 | `ArrayStack` | Last-in, first-out storage, later used for route history and route reversal. |
 | `SinglyLinkedList` | Stores a vehicle's route as a chain of junctions. |
-| `Vehicle`, `EmergencyVehicle` | Classes using encapsulation and inheritance (defined in `Phase1_main.cpp`). |
+| `Vehicle`, `EmergencyVehicle` | Classes using encapsulation and inheritance (defined in `main.cpp`). |
 | `Junction`, `EmergencyRequest` | Structures describing the 6 junctions and emergency requests. |
 
-`Phase1_main.cpp` integrates these into a first console simulation of junctions, normal vehicles and emergency requests.
+`main.cpp` integrates these into a first console simulation of junctions, normal vehicles and emergency requests.
 
 ### Phase 2 — Graph Integration and Traffic Logic
 
@@ -208,13 +208,13 @@ flowchart TD
 Adaptive-Traffic-Simulator/
 ├── README.md
 ├── .gitignore
-├── Phase1/                         original Phase 1 code (Phase1_ prefix)
-│   ├── Phase1_main.cpp
-│   ├── Phase1_ArrayQueue.hpp
-│   ├── Phase1_ArrayPriorityQueue.hpp
-│   ├── Phase1_ArrayStack.hpp
-│   ├── Phase1_SinglyLinkedList.hpp
-│   └── Phase1_README.md
+├── Phase1/
+│   ├── main.cpp
+│   ├── ArrayQueue.hpp
+│   ├── ArrayPriorityQueue.hpp
+│   ├── ArrayStack.hpp
+│   ├── SinglyLinkedList.hpp
+│   └── README.md
 ├── Phase2/                         console simulator with graph routing
 │   ├── main.cpp
 │   ├── include/
@@ -396,12 +396,10 @@ g++ -std=c++17 main.cpp -o traffic_sim
 ./traffic_sim
 ```
 
-Phase 1 is kept as a reference copy. Its files carry the `Phase1_` prefix, so remove the prefix from the header files before compiling `Phase1_main.cpp`.
-
 ### Controls and Simulation Modes
 
 <p align="center">
-  <img width="800" height="606" alt="card_demo_menu" src="https://github.com/user-attachments/assets/917728d5-e543-40a1-988c-59ad5a6e55d4" />
+  <img width="800" height="606" alt="card_demo_menu" src="https://github.com/user-attachments/assets/088d15d1-55dd-4f32-a7fe-4b0b8ffd81c0" />
 </p>
 
 The window opens in **LIVE mode**. **Tab** switches between LIVE and LAB. Both modes use the mouse to select junctions:
@@ -464,7 +462,7 @@ Press **D** in LIVE mode, then a number. Every scene starts with 40 ticks of see
 | **4** | Police tie-breaker | The same with two priority-3 vehicles |
 | **5** | Four-vehicle bottleneck | Two Ambulances, a Fire Truck and a Police car pass J4 in the correct order |
 | **6** | Head-on road conflict | Two Ambulances on the same road in opposite directions pass each other on their own sides |
-| **7** | Simultaneous arrival | Two Ambulances enter J4 from opposite sides in the same tick; arrival time decides |
+| **7** | City rush hour | Two Ambulances, a Fire Truck and a Police car start from four different junctions one tick apart; their routes cross at J2, J4, J5 and J6, so the lower priorities wait at the stop lines of several junctions while the normal traffic keeps running |
 | **8** | Road closed | The Ambulance's planned road J1–J2 closes; Dijkstra re-plans it to J1 → J3 → J4 → J6 |
 | **9** | Gridlock | 20 vehicles jam J5 → J6; the Ambulance drives down the centre while they wait on the shoulders |
 | **0** | No way through | All roads into J6 close mid-trip; the Ambulance is stopped safely at J2 with a `[STOPPED]` message |
@@ -504,7 +502,7 @@ The ten test programs are in `Phase3/SFML/tests/` and are registered with CTest 
 | `test_roadstress` | The same for the LIVE engine, and checks that traffic never locks up |
 | `test_leaks` | Memory: after whole scenarios, every allocation has been freed (counted without external tools) |
 
-**Current results:** all ten test programs pass with CTest on Windows (MinGW). The same tests (540 checks) also pass on Linux with g++ 13, with no compiler warnings.
+**Current results:** all ten test programs pass with CTest on Windows (MinGW). The same tests (543 checks) also pass on Linux with g++ 13, with no compiler warnings.
 
 **Not covered by automated tests:** the keyboard handling in `main.cpp` and the drawing code. These are checked by hand in the window.
 
