@@ -56,6 +56,25 @@ string csvField(const string &line, int index){
     return line.substr(start, end - start);
 }
 
+// the junction number an event line talks about (0 = none)
+int eventJunction(const string &e){
+    size_t p = string::npos;
+    if(e.find("[QUEUE ORDER] J") == 0){
+        return e[15] - '0';
+    }
+    if(e.find("[YIELD]") == 0 || e.find("[WAIT]") == 0 || e.find("[CLEARANCE]") == 0){
+        p = e.find("before J");
+        if(p != string::npos){
+            return e[p + 8] - '0';
+        }
+        p = e.find(" at J");
+        if(p != string::npos){
+            return e[p + 5] - '0';
+        }
+    }
+    return 0;
+}
+
 int main(){
     cout<<"--- spawning: every check happens before anything is created ---"<<endl;
     {
@@ -685,7 +704,7 @@ int main(){
         check(w.getAliveCount() == 0 && w.getCreated() == w.getDeleted(), "everything drains away: created == deleted (no leak)");
     }
 
-    cout<<"\n--- scenarios 6 and 7: head-on on one road, simultaneous arrival at J4 ---"<<endl;
+    cout<<"\n--- scenarios 6 and 7: head-on pass on one road, city rush hour with four EVs ---"<<endl;
     {
         RoadSim w;
         TrafficFeeder f;
@@ -718,9 +737,10 @@ int main(){
         RoadSim w;
         TrafficFeeder f;
         buildMultiEVDemo(w, f, 7);
-        bool rightWinner = false;
-        string order = "";
-        int lastNo = 0;
+        bool orderOk = true;
+        int waitMask = 0;
+        int yieldMask = 0;
+        string arrivals = "";
         int problems = 0;
         for(int t = 0; t < 300 && !demoSceneFinished(w); t++){
             f.feed(w);
@@ -728,19 +748,44 @@ int main(){
             problems = problems + w.selfCheck();
             for(int k = 7; k >= 0; k--){
                 string e = w.getRecentEvent(k);
-                if(e.find("[TIE-BREAKER PROVED]") == 0 && e.find("met at J4. Vehicle ID 901 passed first") != string::npos) rightWinner = true;
-                if(e.find("[PASS J4] no. ") == 0 && atoi(e.c_str() + 14) == lastNo + 1){
-                    lastNo++;
-                    size_t q = e.find(": ") + 2;
+                int j = eventJunction(e);
+                if(j >= 1 && j <= NUM_JUNCTIONS){
+                    waitMask = waitMask | (1 << j);
+                    if(e.find("[YIELD]") == 0){
+                        yieldMask = yieldMask | (1 << j);
+                    }
+                }
+                if(e.find("[QUEUE ORDER]") == 0){
+                    int last = 0;
+                    size_t q = e.find("(priority ");
+                    while(q != string::npos){
+                        int number = e[q + 10] - '0';
+                        if(number < last) orderOk = false;
+                        last = number;
+                        q = e.find("(priority ", q + 10);
+                    }
+                }
+                if(e.find("[ARRIVED]") == 0){
+                    size_t q = 9;
                     while(e[q] < '0' || e[q] > '9') q++;
-                    order = order + e.substr(q, 3) + " ";
+                    string id = e.substr(q, 3);
+                    if(arrivals.find(id) == string::npos) arrivals = arrivals + id + " ";
                 }
             }
         }
-        check(rightWinner && w.getTieBreaks() == 1, "scenario 7: two Priority 1 ambulances from opposite sides tie at J4, 901 wins by arrival time");
-        check(order.find("901 902") == 0, "scenario 7: J4 is entered by 901 first, then 902");
-        check(w.getArrivedEV() == 2 && problems == 0, "scenario 7: both arrive, self-check clean");
-    }
+        int waitJunctions = 0;
+        int yieldJunctions = 0;
+        for(int j = 1; j <= NUM_JUNCTIONS; j++){
+            if(waitMask & (1 << j)) waitJunctions++;
+            if(yieldMask & (1 << j)) yieldJunctions++;
+        }
+        check(demoVehicleCount(7) == 4 && w.getArrivedEV() == 4 && demoSceneFinished(w), "scenario 7: four EVs from four different junctions, all four arrive");
+        check(problems == 0 && w.getTimeouts() == 0, "scenario 7: self-check clean on every tick, no vehicle gave up");
+        check(waitJunctions >= 3 && (waitMask & (1 << 4)) != 0, "scenario 7: the EVs have to wait at 3 or more different junctions, not only at J4");
+        check(yieldJunctions >= 2 && w.getYields() >= 2, "scenario 7: lower priorities yield at 2 or more different junctions");
+        check(orderOk, "scenario 7: every queue line lists the priority numbers in order");
+        check(arrivals.find("904") == 12, "scenario 7: the Police car (904), the least urgent and the last one called, arrives last");
+}
 
     cout<<"\n--- road labels: estimated travel time in seconds ---"<<endl;
     {

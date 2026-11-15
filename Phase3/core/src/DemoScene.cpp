@@ -49,7 +49,7 @@ void TrafficFeeder::feed(RoadSim &world){
 }
 
 int demoVehicleCount(int scenario){
-    if(scenario == 5){
+    if(scenario == 5 || scenario == 7){
         return 4;
     }
     if(scenario == 1){
@@ -69,7 +69,7 @@ string demoScenarioName(int scenario){
         case 4: return "Police tie-breaker: two Priority 3 police cars meet at J4";
         case 5: return "Ultimate J4 bottleneck: Ambulance A, Ambulance B, Fire Truck and Police car meet at J4";
         case 6: return "Head-on road conflict: Ambulance J2->J4 against Ambulance J4->J2 on the same road";
-        case 7: return "Simultaneous junction arrival: two Ambulances enter J4 from opposite sides, tie-breaker by arrival time";
+        case 7: return "City rush hour: 2 Ambulances, a Fire Truck and a Police car from 4 different junctions";
         case 8: return "Road closed: J1 - J2 is closed, the Ambulance J1 -> J6 takes the Dijkstra detour J1 -> J3 -> J4 -> J6";
         case 9: return "Gridlock: an Ambulance overtakes a full lane J5 -> J6 down the center";
         case 10: return "No way through: every road into J6 closes, the Ambulance is stopped safely at J2";
@@ -101,8 +101,10 @@ void buildMultiEVDemo(RoadSim &world, TrafficFeeder &feeder, int scenario){
         type[1] = PRIORITY_AMBULANCE;   from[1] = 4;  to[1] = 2;  delay[1] = 0;    // Ambulance B: J4 -> J2 (the same road, the other way)
     }
     else if(scenario == 7){
-        type[0] = PRIORITY_AMBULANCE;   from[0] = 3;  to[0] = 6;  delay[0] = 0;    // Ambulance A: J3 -> J4 -> J6 (enters J4 from the J3 side)
-        type[1] = PRIORITY_AMBULANCE;   from[1] = 6;  to[1] = 3;  delay[1] = 0;    // Ambulance B: J6 -> J4 -> J3 (enters J4 from the J6 side)
+        type[0] = PRIORITY_AMBULANCE;   from[0] = 1;  to[0] = 6;  delay[0] = 0;    // Ambulance A: J1 -> J2 -> J6
+        type[1] = PRIORITY_AMBULANCE;   from[1] = 6;  to[1] = 3;  delay[1] = 1;    // Ambulance B: J6 -> J4 -> J3
+        type[2] = PRIORITY_FIRE_TRUCK;  from[2] = 2;  to[2] = 5;  delay[2] = 2;    // Fire Truck:  J2 -> J4 -> J5
+        type[3] = PRIORITY_POLICE;      from[3] = 4;  to[3] = 5;  delay[3] = 3;    // Police car:  J4 -> J5
     }
     else if(scenario == 8){
         type[0] = PRIORITY_AMBULANCE;   from[0] = 1;  to[0] = 6;  delay[0] = 0;    // planned J1 -> J2 -> J6, then J1 - J2 closes

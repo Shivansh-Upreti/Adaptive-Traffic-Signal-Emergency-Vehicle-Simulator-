@@ -31,8 +31,9 @@ using namespace std;
 //                       Passing order at J4: Ambulance A, Ambulance B, Fire Truck, Police car
 //   6  HEAD-ON ROAD     Ambulance A (J2 -> J4) and Ambulance B (J4 -> J2) enter the SAME road in the same tick. Both keep driving:
 //                       each one moves to its own side of the road (head-on pass mode), so they pass without clipping
-//   7  JUNCTION ARRIVAL Ambulance A (J3 -> J6) and B (J6 -> J3) enter J4 from OPPOSITE sides in the same tick: the arrival
-//                       time decides who gets the junction first
+//   7  CITY RUSH HOUR   Four emergency calls from four different junctions, one tick apart: Ambulance A (J1 -> J6), Ambulance B
+//                       (J6 -> J3), Fire Truck (J2 -> J5) and Police car (J4 -> J5). The queues at J2, J4, J5 and J6 are all
+//                       sorted by priority while the normal traffic keeps running
 //   8  ROAD CLOSED      Ambulance J1 -> J6: the road J1 - J2 closes right after it is created, Dijkstra re-plans it
 //                       onto the detour J1 -> J3 -> J4 -> J6
 //   9  GRIDLOCK         20 normal vehicles jam J5 -> J6, the Ambulance drives down the center (center-overtake)
@@ -73,9 +74,9 @@ void runMultiEVDemoScene(RoadSim &world, LiveView &view, int scenario){
             cout << "Expected: the road sees 2 EVs (activeEVCount), the normal vehicles move to the shoulders, A and B each move to their own side and pass without clipping." << endl;
             break;
         case 7:
-            cout << "\n===== DEMO 7: SIMULTANEOUS JUNCTION ARRIVAL & TIE-BREAKER =====" << endl;
-            cout << "Ambulance A (901) J3 -> J6 and Ambulance B (902) J6 -> J3 enter J4 from opposite sides in the same tick." << endl;
-            cout << "Expected: equal priority, so the earlier arrival time decides: 901 gets J4 first." << endl;
+            cout << "\n===== DEMO 7: CITY RUSH HOUR - FOUR EMERGENCY VEHICLES AT FOUR JUNCTIONS =====" << endl;
+            cout << "Ambulance A (901) J1 -> J6, Ambulance B (902) J6 -> J3, Fire Truck (903) J2 -> J5 and Police car (904) J4 -> J5 start one tick apart." << endl;
+            cout << "Expected: the lower priorities wait at the stop lines of several junctions (J2, J4, J6), every queue is sorted by priority, all four arrive." << endl;
             break;
         case 8:
             cout << "\n===== DEMO 8: ROAD CLOSED - DIJKSTRA DETOUR =====" << endl;

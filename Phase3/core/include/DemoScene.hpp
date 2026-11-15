@@ -64,8 +64,7 @@ class TrafficFeeder{
 //                       Head-on pass mode (RoadSim::setHeadOnPass) lets BOTH keep driving: the road's activeEVCount sees both,
 //                       the normal vehicles of that road move to the shoulders, and the window draws each ambulance on its
 //                       own side of the road, so they pass each other without clipping
-//   7  JUNCTION ARRIVAL Ambulance A (J3 -> J4 -> J6) and Ambulance B (J6 -> J4 -> J3) enter J4 from OPPOSITE sides in the same
-//                       tick. Equal priority: the earlier arrival time decides who gets the junction first
+//   7  CITY RUSH HOUR   FOUR emergency calls from FOUR different junctions (delays 0, 1, 2 and 3)
 //   8  ROAD CLOSED      Ambulance J1 -> J6. Its shortest way J1 -> J2 -> J6 (11) is closed right after it is created:
 //                       Dijkstra re-plans the waiting Ambulance at once: J1 -> J3 -> J4 -> J6 (14)
 //   9  GRIDLOCK         20 normal vehicles want to leave J5 for J6 at once: the lane fills up and a long line forms at J5.
@@ -77,18 +76,19 @@ class TrafficFeeder{
 // In scenes 2 - 4 the equal priority is decided by the EARLIER ARRIVAL TIME (ArrayPriorityQueue, unchanged from Phase 2).
 // The routes below were found with a timing search (the traffic is the same every run), so they REALLY meet at J4.
 // Scenes 1 - 4 have at most three emergency vehicles, scene 5 has four. Their ids are always 901, 902, 903 and 904.
+// Scenes 5 and 7 have four emergency vehicles.
 //=======================================================================================================================
 
 const int DEMO_SCENARIOS = 10;
 const int DEMO_ID_1 = 901;
 const int DEMO_ID_2 = 902;
 const int DEMO_ID_3 = 903;
-const int DEMO_ID_4 = 904;                  // only scene 5 uses a fourth vehicle
+const int DEMO_ID_4 = 904;                  // only scenes 5 and 7 use a fourth vehicle
 const int DEMO_JAM_FIRST_ID = 801;          // scene 9: the normal vehicles of the jam use ids 801 .. 820
 const int DEMO_JAM_SIZE = 20;
 const int DEMO_JAM_FILL_TICKS = 8;          // scene 9: ticks the jam gets before the Ambulance is created
 
-// how many emergency vehicles a scenario creates (3 for scenario 1, 4 for scenario 5, otherwise 2: scenes 2, 3, 4, 6 and 7)
+// how many emergency vehicles a scenario creates (3 for scenario 1, 4 for scenarios 5 and 7, 1 for scenarios 8, 9 and 10, otherwise 2)
 int demoVehicleCount(int scenario);
 
 string demoScenarioName(int scenario);

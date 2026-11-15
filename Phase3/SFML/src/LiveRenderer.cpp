@@ -496,7 +496,7 @@ void drawDemoMenu(sf::RenderTarget &target, sf::Font &font, bool fontOk){
     drawText(target, font, fontOk, "[1] Multi-Tier Priority Sorting (Ambulance, Fire, Police)", 11, x + 12.f, y + 19.f, normal);
     drawText(target, font, fontOk, "[2] Stable Queue Resolution: Priority 1 (Arrival Time)   [3] Stable Queue Resolution: Priority 2 (Arrival Time)", 11, x + 12.f, y + 34.f, normal);
     drawText(target, font, fontOk, "[4] Stable Queue Resolution: Priority 3 (Arrival Time)   [5] Advanced Multi-Lane Stress Test (4 EVs)", 11, x + 12.f, y + 49.f, normal);
-    drawText(target, font, fontOk, "[6] Head-On Road Conflict (Ambulances J2 <-> J4, Same Road)     [7] Simultaneous Junction Arrival & Tie-Breaker", 11, x + 12.f, y + 64.f, normal);
+    drawText(target, font, fontOk, "[6] Head-On Road Conflict (Ambulances J2 <-> J4, Same Road)     [7] City Rush Hour: 4 EVs at 4 Junctions", 11, x + 12.f, y + 64.f, normal);
     drawText(target, font, fontOk, "[8] Road Closed: Dijkstra Detour     [9] Gridlock: Center-Overtake J5 -> J6     [0] No Way Through: Roads into J6 Closed", 11, x + 12.f, y + 79.f, normal);
     drawText(target, font, fontOk, "[ESC] Return to Main Simulation", 11, x + 12.f, y + 94.f, normal);
 }
